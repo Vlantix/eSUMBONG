@@ -13,8 +13,25 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { SignupLocation } from "@/components/signup-location-picker";
+
+const SignupLocationPicker = dynamic(
+  () =>
+    import("@/components/signup-location-picker").then(
+      (module) => module.SignupLocationPicker,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[340px] rounded-md border p-4 text-sm text-muted-foreground">
+        Loading location map…
+      </div>
+    ),
+  },
+);
 
 export function SignUpForm({
   className,
@@ -23,6 +40,7 @@ export function SignUpForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
+  const [location, setLocation] = useState<SignupLocation | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -39,12 +57,24 @@ export function SignUpForm({
       return;
     }
 
+    if (!location) {
+      setError("Choose your location on the map or use your device location.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=/protected/identity`,
+          data: {
+            location_latitude: location.latitude,
+            location_longitude: location.longitude,
+            location_accuracy_meters: location.accuracyMeters,
+            location_source: location.source,
+          },
         },
       });
       if (error) throw error;
@@ -103,6 +133,12 @@ export function SignUpForm({
                   value={repeatPassword}
                   onChange={(e) => setRepeatPassword(e.target.value)}
                 />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="signup-location-map">Your location</Label>
+                <div id="signup-location-map">
+                  <SignupLocationPicker value={location} onChange={setLocation} />
+                </div>
               </div>
               {error && <p className="text-sm text-red-500">{error}</p>}
               <Button type="submit" className="w-full" disabled={isLoading}>
