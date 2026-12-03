@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { InfoIcon } from "lucide-react";
 import { FetchDataSteps } from "@/components/tutorial/fetch-data-steps";
 import { Suspense } from "react";
+import Link from "next/link";
 
 async function UserDetails() {
   const supabase = await createClient();
@@ -33,6 +34,19 @@ export default function ProtectedPage() {
             <UserDetails />
           </Suspense>
         </pre>
+      </div>
+      <div>
+        <h2 className="font-bold text-2xl mb-4">Identity verification</h2>
+        <p className="mb-4 text-muted-foreground">
+          Compare your ID portrait with a current selfie. A person must still
+          review the document before your identity can be approved.
+        </p>
+        <Link
+          href="/protected/identity"
+          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+        >
+          Start identity check
+        </Link>
       </div>
       <div>
         <h2 className="font-bold text-2xl mb-4">Next steps</h2>

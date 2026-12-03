@@ -108,3 +108,23 @@ Please file feedback and issues over on the [Supabase GitHub org](https://github
 - [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
 - [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
 - [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+
+## Philippine ID face comparison
+
+Signed-in users can submit a Philippine National ID or driver's license image
+and a selfie from the protected Identity Verification page. The server sends the
+images to Amazon Rekognition for face detection and comparison. Images are not
+saved by this application, and the comparison result is not stored.
+
+To enable the comparison, configure `AWS_REGION` on the server and provide AWS
+credentials through the standard AWS SDK credential chain (for example, an
+IAM role in production). The AWS identity needs `rekognition:DetectFaces` and
+`rekognition:CompareFaces`. Keep AWS credentials server-side; do not use
+`NEXT_PUBLIC_` variables for them.
+
+The current flow compares still images at a 90% similarity threshold. It does
+not check whether an ID is genuine, valid, or unexpired, and it does not perform
+a liveness check or create a reviewer queue. A similarity result must not be
+used by itself to approve or reject an identity. AWS describes face comparison
+as probabilistic and recommends human review when decisions affect access to
+services: [CompareFaces documentation](https://docs.aws.amazon.com/rekognition/latest/APIReference/API_CompareFaces.html).

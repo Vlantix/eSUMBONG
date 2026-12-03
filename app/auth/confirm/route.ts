@@ -7,7 +7,12 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const next = searchParams.get("next") ?? "/";
+  const requestedNext = searchParams.get("next") ?? "/";
+  const nextUrl = new URL(requestedNext, request.url);
+  const next =
+    nextUrl.origin === new URL(request.url).origin
+      ? `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`
+      : "/";
 
   if (token_hash && type) {
     const supabase = await createClient();
@@ -21,10 +26,12 @@ export async function GET(request: NextRequest) {
       redirect(next);
     } else {
       // redirect the user to an error page with some instructions
-      redirect(`/auth/error?error=${error?.message}`);
+      redirect(`/auth/error?${new URLSearchParams({ error: error.message })}`);
     }
   }
 
   // redirect the user to an error page with some instructions
-  redirect(`/auth/error?error=No token hash or type`);
+  redirect(
+    `/auth/error?${new URLSearchParams({ error: "No token hash or type" })}`,
+  );
 }
