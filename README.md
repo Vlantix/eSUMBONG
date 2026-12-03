@@ -122,6 +122,9 @@ IAM role in production). The AWS identity needs `rekognition:DetectFaces` and
 `rekognition:CompareFaces`. Keep AWS credentials server-side; do not use
 `NEXT_PUBLIC_` variables for them.
 
+For email confirmation to continue to the ID check, add the local and deployed
+`/auth/confirm` URLs to the Supabase Auth URL Configuration redirect allow list.
+
 The current flow compares still images at a 90% similarity threshold. It does
 not check whether an ID is genuine, valid, or unexpired, and it does not perform
 a liveness check or create a reviewer queue. A similarity result must not be
